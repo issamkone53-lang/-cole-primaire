@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>Medersa primaire Ousmane Touré — Gestion scolaire</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="Accueil">
+          <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 4 14v3h32v-3L20 5Zm-11 14v12H6v4h28v-4h-3V19h-4v12h-5V19h-4v12h-5V19H9Z" fill="currentColor"/><circle cx="20" cy="12" r="2" fill="#fff"/></svg></span>
+          <span class="brand-copy"><strong>Medersa Ousmane Touré</strong><small>Gestion scolaire</small></span>
+        </a>
+
+        <div class="school-switcher">
+          <span class="school-avatar">MO</span>
+          <span class="school-copy"><strong>École primaire</strong><small>Année 2026 – 2027</small></span>
+          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        </div>
+
+        <p class="nav-caption">MENU PRINCIPAL</p>
+        <nav class="main-nav" aria-label="Navigation principale">
+          <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4" rx="1.5"/><rect x="13.5" y="10.5" width="7" height="10" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Tableau de bord</span></button>
+          <button class="nav-item" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2H3.5Z"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.2m2 2.4a5.3 5.3 0 0 1 2.5 4.5v1.2h-4"/></svg><span>Élèves</span><span class="nav-count" id="studentCountNav">0</span></button>
+          <button class="nav-item" data-view="classes"><svg viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20V7l7-3 7 3v13M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3"/></svg><span>Classes</span></button>
+          <button class="nav-item" data-view="attendance"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4m8-4v4M4 10h16m-11 5 2 2 4-4"/></svg><span>Présences</span></button>
+          <button class="nav-item" data-view="teachers"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 20v-1.5a7.5 7.5 0 0 1 15 0V20h-15Z"/><path d="m18 7 1.5 1.5L22 6"/></svg><span>Enseignants</span></button>
+          <button class="nav-item" data-view="fees"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9.5h17M7.5 14.5h4m-4 2h7"/></svg><span>Frais scolaires</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.1 1.1-2 1.4-2 3m0 3h.01"/></svg></span>
+            <strong>Besoin d’aide ?</strong>
+            <p>Consultez le guide de prise en main.</p>
+            <button type="button" class="help-link" id="helpButton">Voir le guide <span>→</span></button>
+          </div>
+          <button class="profile-button" type="button">
+            <span class="profile-avatar">TI</span>
+            <span class="profile-copy"><strong>Traoré Issa</strong><small>Administration</small></span>
+            <span class="profile-dots">···</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+          <div class="breadcrumb"><span>Medersa Ousmane Touré</span><span class="breadcrumb-slash">/</span><strong id="breadcrumbCurrent">Tableau de bord</strong></div>
+          <div class="topbar-actions">
+            <span class="year-pill"><span></span> Année scolaire 2026 – 2027</span>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg><i></i></button>
+            <span class="topbar-divider"></span>
+            <span class="topbar-avatar">TI</span>
+          </div>
+        </header>
+        <section id="mainContent" class="content-area" aria-live="polite"></section>
+      </main>
+    </div>
+    <div id="modalRoot"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
