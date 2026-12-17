@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MEDERSA PRIMAIRE OUSMANE TOURÉ</title>
+  <style>
+    :root{--green:#08775b;--dark:#043e31;--soft:#eaf7f2;--line:#dce7e3;--ink:#18231f;--muted:#6c7974;--red:#b84242}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f7f5;color:var(--ink)}
+    button,input,select{font:inherit}button{cursor:pointer}
+    .login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,var(--dark),var(--green))}
+    .login.hidden{display:none}.login-box{width:min(390px,100%);padding:28px;border-radius:16px;background:white;text-align:center}
+    .login-box h1{font-size:20px;margin:8px}.login-box p{color:var(--muted);font-size:13px}
+    .field{display:grid;gap:6px;text-align:left;margin:12px 0;font-size:12px;font-weight:bold}
+    input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:white}
+    .primary{border:0;border-radius:8px;padding:11px 14px;background:var(--green);color:white;font-weight:bold}
+    .secondary{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:white;color:var(--ink);font-weight:bold}
+    .app{display:none;min-height:100vh}.app.on{display:grid;grid-template-columns:230px 1fr}
+    aside{position:sticky;top:0;height:100vh;padding:16px;background:var(--dark);color:white;display:flex;flex-direction:column}
+    aside h2{font-size:16px;margin:10px 0 20px}.nav{display:grid;gap:5px}.nav button{padding:10px;border:0;border-radius:8px;background:transparent;color:#d6ebe4;text-align:left}
+    .nav button.active{background:rgba(255,255,255,.15);color:white}.user{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.15);font-size:12px}
+    main{min-width:0;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
+    .page{display:none}.page.active{display:block}.card{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:white}
+    .card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+    .card-head h3{margin:0;font-size:14px}.card-body{padding:14px}
+    .grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}th{color:var(--muted)}
+    .wrap{overflow:auto}.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:var(--soft);color:var(--green);font-size:11px}
+    .alert{margin:14px 0;padding:12px;border-radius:8px;background:#fff4df;border:1px solid #efd7a6;font-size:13px}
+    .toast{position:fixed;right:16px;bottom:16px;padding:12px 16px;border-radius:8px;background:var(--dark);color:white;transform:translateY(100px);transition:.2s}
+    .toast.show{transform:none}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    @media(max-width:760px){.app.on{display:block}aside{position:fixed;z-index:20;inset:auto 0 0;height:70px;padding:6px;display:block}aside h2,.user{display:none}.nav{grid-template-columns:repeat(4,1fr)}.nav button{text-align:center;padding:7px;font-size:11px}main{padding:12px 12px 86px}.g2,.g3{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="login" class="login">
+    <form id="loginForm" class="login-box">
+      <h1>MEDERSA PRIMAIRE OUSMANE TOURÉ</h1>
+      <p>Gestion scolaire — Année 2026-2027</p>
+      <label class="field">Identifiant<input id="loginUser" required autocomplete="username"></label>
+      <label class="field">Code<input id="loginPass" type="password" required autocomplete="current-password"></label>
+      <button class="primary" type="submit" style="width:100%">Se connecter</button>
+      <p>Administration : <b>admin</b> / <b>admin2026</b><br>Enseignant : identifiant de classe / <b>2026</b></p>
+    </form>
+  </div>
+
+  <div id="app" class="app">
+    <aside>
+      <h2>MEDERSA PRIMAIRE<br>OUSMANE TOURÉ</h2>
+      <nav class="nav" id="nav"></nav>
+      <div class="user"><b id="meName"></b><br><span id="meRole"></span><br><button id="logout" class="secondary" style="margin-top:8px;width:100%">Déconnexion</button></div>
+    </aside>
+    <main>
+      <header class="top"><h1 id="title">Tableau de bord</h1><button id="saveNow" class="secondary">Sauvegarder</button></header>
+
+      <section id="dashboard" class="page active">
+        <div id="schoolAlert" class="alert"></div>
+        <div class="grid g3">
+          <div class="card"><div class="card-body"><b>Élèves actifs</b><h2 id="studentTotal">0</h2></div></div>
+          <div class="card"><div class="card-body"><b>Classes ouvertes</b><h2>10</h2></div></div>
+          <div class="card"><div class="card-body"><b>Dernier envoi reçu</b><h2 id="lastReceive" style="font-size:15px">Aucun</h2></div></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Classes</h3></div><div class="card-body wrap"><table><thead><tr><th>Classe</th><th>État</th><th>Enseignant</th><th>Élèves</th></tr></thead><tbody id="classRows"></tbody></table></div></div>
+      </section>
+
+      <section id="students" class="page">
+        <div class="card"><div class="card-head"><h3>Ajouter un élève</h3></div><div class="card-body">
+          <div class="grid g3">
+            <label class="field">Matricule<input id="matricule" placeholder="Généré automatiquement"></label>
+            <label class="field">Nom<input id="lastName" required></label>
+            <label class="field">Prénom<input id="firstName" required></label>
+            <label class="field">Sexe<select id="sex"><option>M</option><option>F</option></select></label>
+            <label class="field">Classe<select id="studentClass"></select></label>
+          </div>
+          <button id="addStudent" class="primary" style="margin-top:10px">Enregistrer</button>
+        </div></div>
+        <div class="card"><div class="card-head"><h3>Liste des élèves</h3><select id="studentFilter" style="width:180px"></select></div><div class="card-body wrap"><table><thead><tr><th>Matricule</th><th>Nom</th><th>Sexe</th><th>Classe</th><th></th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+      </section>
+
+      <section id="grades" class="page">
+        <div class="card"><div class="card-head"><h3>Saisie des notes</h3></div><div class="card-body">
+          <div class="grid g3">
+            <label class="field">Classe<select id="gradeClass"></select></label>
+            <label class="field">Élève<select id="gradeStudent"></select></label>
+            <label class="field">Trimestre<select id="gradeTerm"><option value="T1">1er trimestre</option><option value="T2">2e trimestre</option><option value="T3">3e trimestre</option></select></label>
+          </div>
+          <div id="gradeFields" class="grid g3" style="margin-top:12px"></div>
+          <button id="saveGrades" class="primary" style="margin-top:12px">Enregistrer les notes</button>
+        </div></div>
+      </section>
+
+      <section id="exchange" class="page">
+        <div class="card"><div class="card-head"><h3>Envoyer les données</h3></div><div class="card-body">
+          <p id="sendHelp"></p>
+          <label id="sendClassField" class="field">Classe<select id="sendClass"></select></label>
+          <div class="actions">
+            <button id="downloadExport" class="primary">Télécharger le fichier</button>
+            <button id="shareExport" class="secondary">Partager par WhatsApp/e-mail</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted)">Le fichier reçu contient uniquement les élèves, notes et absences de la classe sélectionnée.</p>
+        </div></div>
+        <div class="card"><div class="card-head"><h3>Recevoir les données</h3></div><div class="card-body">
+          <p id="receiveHelp"></p>
+          <input id="importFiles" type="file" accept=".json,application/json" multiple>
+          <div class="actions" style="margin-top:10px"><button id="importButton" class="primary">Importer les fichiers sélectionnés</button></div>
+          <div id="importStatus" class="alert" style="display:none"></div>
+        </div></div>
+        <div class="card" id="trackingCard"><div class="card-head"><h3>Suivi des fichiers reçus</h3></div><div class="card-body wrap"><table><thead><tr><th>Classe</th><th>Élèves</th><th>Notes</th><th>Dernier import</th></tr></thead><tbody id="receiveRows"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+  (() => {
+    const STORE='medersa.primaire.ousmane.toure.v1';
+    const classes=[
+      ['cp1a','CP1 A','CP'],['cp1b','CP1 B','CP'],['cp2a','CP2 A','CP'],['cp2b','CP2 B','CP'],
+      ['ce1a','CE1 A','CE'],['ce1b','CE1 B','CE'],['ce2a','CE2 A','CE'],['ce2b','CE2 B','CE'],
+      ['cm1a','CM1 A','CM'],['cm1b','CM1 B','CM'],['cm2a','CM2 A','CM'],['cm2b','CM2 B','CM']
+    ];
+    const subjects={
+      CP:['Lecture','Écriture','Éducation islamique','Dictée','Arabe','Récitation','Histoire','Géographie','Calcul','Mesures','Dessins','Chant'],
+      CE:['Lecture','Écriture','Éducation islamique','Dictée','Arabe','Récitation','Histoire','Géographie','Calcul','Mesures','Dessins','Chant','Sciences','Conjugaison','Grammaire','Orthographe','Vocabulaire'],
+      CM:['Français','Mathématiques','Éducation islamique','Histoire','Géographie','Sciences','Arabe','Sport','Musique','Arts','Anglais','Technologie','Éducation civique','Informatique']
+    };
+    const openIds=new Set(classes.filter(([id])=>id!=='cp1b'&&id!=='cm2b').map(([id])=>id));
+    let session=null;
+    let data=load();
+
+    function load(){
+      try{return JSON.parse(localStorage.getItem(STORE))||fresh()}catch(e){return fresh()}
+    }
+    function fresh(){
+      return {version:1,year:'2026-2027',students:[],grades:{},received:{},updatedAt:new Date().toISOString()};
+    }
+    function save(){data.updatedAt=new Date().toISOString();localStorage.setItem(STORE,JSON.stringify(data))}
+    function $(){return document.querySelector.apply(document,arguments)}
+    function el(id){return document.getElementById(id)}
+    function toast(message){const t=el('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+    function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[c])}
+    function className(id){const c=classes.find(x=>x[0]===id);return c?c[1]:id}
+    function level(id){const c=classes.find(x=>x[0]===id);return c?c[2]:''}
+
+    function loginInit(){
+      el('loginForm').addEventListener('submit',e=>{
+        e.preventEventDefault?.();
+        e.preventDefault();
+        const u=el('loginUser').value.trim().toLowerCase(),p=el('loginPass').value;
+        if(u==='admin'&&p==='admin2026'){session={role:'admin',name:'Administration',classId:null};}
+        else if(openIds.has(u)&&p==='2026'){session={role:'teacher',name:'Enseignant '+className(u),classId:u};}
+        else{toast('Identifiant ou code incorrect');return}
+        el('login').classList.add('hidden');el('app').classList.add('on');initApp();
+      });
+      el('logout').onclick=()=>location.reload();
+    }
+
+    function initApp(){
+      el('meName').textContent=session.name;el('meRole').textContent=session.role==='admin'?'Administration':'Compte enseignant';
+      const items=session.role==='admin'
+        ?[['dashboard','Tableau'],['students','Élèves'],['grades','Notes'],['exchange','Envoi/réception']]
+        :[['dashboard','Tableau'],['students','Élèves'],['grades','Notes'],['exchange','Envoi']];
+      el('nav').innerHTML=items.map((x,i)=>`<button data-page="${x[0]}" class="${i===0?'active':''}">${x[1]}</button>`).join('');
+      el('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>showPage(b.dataset.page,b.textContent));
+      el('saveNow').onclick=()=>{save();toast('Sauvegarde effectuée sur cet appareil')};
+      setupStudents();setupGrades();setupExchange();renderDashboard();
+    }
+    function showPage(id,title){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      el(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+      el('title').textContent=title;if(id==='exchange')setupExchange();if(id==='dashboard')renderDashboard();
+    }
+
+    function allowedClasses(){
+      return session.role==='teacher'?classes.filter(c=>c[0]===session.classId):classes;
+    }
+    function fillSelect(id,includeClosed=false){
+      const s=el(id);const opts=(includeClosed?classes:allowedClasses()).filter(c=>session.role==='admin'||openIds.has(c[0]));
+      s.innerHTML=opts.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+    }
+
+    function setupStudents(){
+      fillSelect('studentClass',true);fillSelect('studentFilter',true);
+      if(session.role==='admin')el('studentFilter').insertAdjacentHTML('afterbegin','<option value="all">Toutes les classes</option>');
+      el('studentFilter').value=session.role==='admin'?'all':session.classId;
+      if(session.role==='teacher')el('studentClass').value=session.classId;
+      el('addStudent').onclick=()=>{
+        const last=el('lastName').value.trim(),first=el('firstName').value.trim();
+        if(!last||!first){toast('Nom et prénom obligatoires');return}
+        const mat=el('matricule').value.trim()||'MOT-'+String(Date.now()).slice(-7);
+        if(data.students.some(s=>s.matricule.toLowerCase()===mat.toLowerCase())){toast('Ce matricule existe déjà');return}
+        data.students.push({matricule:mat,lastName:last,firstName:first,sex:el('sex').value,classId:el('studentClass').value,active:true,updatedAt:new Date().toISOString()});
+        el('lastName').value='';el('firstName').value='';el('matricule').value='';
+        save();renderStudents();renderDashboard();toast('Élève enregistré');
+      };
+      el('studentFilter').onchange=renderStudents;renderStudents();
+    }
+    function visibleStudents(classId=null){
+      let rows=data.students.filter(s=>s.active);
+      if(session.role==='teacher')rows=rows.filter(s=>s.classId===session.classId);
+      if(classId)rows=rows.filter(s=>s.classId===classId);
+      return rows;
+    }
+    function renderStudents(){
+      let filter=el('studentFilter').value;
+      let rows=visibleStudents(filter==='all'?null:filter);
+      el('studentRows').innerHTML=rows.map(s=>`<tr><td>${escapeHtml(s.matricule)}</td><td>${escapeHtml(s.lastName+' '+s.firstName)}</td><td>${escapeHtml(s.sex)}</td><td>${escapeHtml(className(s.classId))}</td><td><button class="secondary" data-delete="${escapeHtml(s.matricule)}">Retirer</button></td></tr>`).join('')||'<tr><td colspan="5">Aucun élève</td></tr>';
+      el('studentRows').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{
+        if(!confirm('Retirer cet élève ?'))return;
+        const s=data.students.find(x=>x.matricule===b.dataset.delete);if(s)s.active=false;save();renderStudents();renderDashboard();
+      });
+    }
+
+    function setupGrades(){
+      fillSelect('gradeClass',false);
+      el('gradeClass').onchange=()=>{renderGradeStudents();renderGradeFields()};
+      el('gradeStudent').onchange=renderGradeFields;el('gradeTerm').onchange=renderGradeFields;
+      renderGradeStudents();renderGradeFields();
+      el('saveGrades').onclick=()=>{
+        const mat=el('gradeStudent').value;if(!mat)return;
+        const term=el('gradeTerm').value,fields=el('gradeFields').querySelectorAll('[data-subject]');
+        data.grades[mat]||(data.grades[mat]={});
+        data.grades[mat][term]={};
+        fields.forEach(i=>{if(i.value!==''&&Number.isFinite(Number(i.value)))data.grades[mat][term][i.dataset.subject]=Number(i.value)});
+        save();toast('Notes enregistrées');
+      };
+    }
+    function renderGradeStudents(){
+      const cid=el('gradeClass').value||session.classId;
+      const rows=visibleStudents(cid);
+      el('gradeStudent').innerHTML=rows.map(s=>`<option value="${escapeHtml(s.matricule)}">${escapeHtml(s.lastName+' '+s.firstName)}</option>`).join('');
+      renderGradeFields();
+    }
+    function renderGradeFields(){
+      const mat=el('gradeStudent').value,cid=el('gradeClass').value||session.classId,term=el('gradeTerm').value;
+      const vals=(data.grades[mat]&&data.grades[mat][term])||{};
+      el('gradeFields').innerHTML=subjects[level(cid)].map(s=>`<label class="field">${escapeHtml(s)}<input data-subject="${escapeHtml(s)}" type="number" min="0" max="${level(cid)==='CM'?20:10}" step="0.25" value="${vals[s]??''}" placeholder="/ ${level(cid)==='CM'?20:10}"></label>`).join('');
+    }
+
+    function setupExchange(){
+      fillSelect('sendClass',false);
+      if(session.role==='teacher'){
+        el('sendClass').value=session.classId;el('sendClass').disabled=true;
+        el('sendHelp').textContent='Votre classe : '+className(session.classId)+'. Téléchargez le fichier puis envoyez-le à l’administration par WhatsApp ou e-mail.';
+      }else{
+        el('sendClass').disabled=false;
+        el('sendHelp').textContent='L’administration peut aussi exporter une classe ou préparer une sauvegarde complète.';
+      }
+      if(session.role==='teacher'){el('receiveHelp').textContent='Les enseignants n’importent pas les fichiers dans la classe: envoyez le fichier reçu à l’administration.';el('importFiles').disabled=true;el('importButton').disabled=true}
+      else{el('receiveHelp').textContent='Sélectionnez un ou plusieurs fichiers .json envoyés par les enseignants. Ils seront fusionnés avec les données locales.';el('importFiles').disabled=false;el('importButton').disabled=false}
+      el('downloadExport').onclick=()=>exportClass(false);
+      el('shareExport').onclick=()=>exportClass(true);
+      el('importButton').onclick=importFiles;
+      renderReceiveRows();
+    }
+    function exportEnvelope(classId){
+      const students=data.students.filter(s=>s.classId===classId);
+      const grades={};students.forEach(s=>{if(data.grades[s.matricule])grades[s.matricule]=data.grades[s.matricule]});
+      return {format:'MEDERSA_PRIMAIRE_DATA',formatVersion:1,schema:'class-package',school:'MEDERSA PRIMAIRE OUSMANE TOURÉ',year:'2026-2027',classId,className:className(classId),exportedAt:new Date().toISOString(),data:{students,grades}};
+    }
+    function safeFileName(v){return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')}
+    async function exportClass(useShare){
+      const cid=el('sendClass').value,envelope=exportEnvelope(cid);
+      const blob=new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'});
+      const name='classe_'+safeFileName(className(cid))+'_'+new Date().toISOString().slice(0,10)+'.json';
+      if(useShare&&navigator.canShare){
+        const file=new File([blob],name,{type:'application/json'});
+        if(navigator.canShare({files:[file]})){try{await navigator.share({title:'Données '+className(cid),text:'Fichier des données de la classe '+className(cid),files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+      }
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Fichier créé');
+    }
+    async function importFiles(){
+      if(session.role!=='admin'){toast('Seule l’administration peut importer');return}
+      const files=[...el('importFiles').files];if(!files.length){toast('Choisissez au moins un fichier');return}
+      let imported=0,errors=[];
+      for(const file of files){
+        try{
+          const envelope=JSON.parse(await file.text());
+          if(envelope.format!=='MEDERSA_PRIMAIRE_DATA'||!envelope.data||!Array.isArray(envelope.data.students))throw new Error('Format de fichier incorrect');
+          const cid=envelope.classId;
+          envelope.data.students.forEach(incoming=>{
+            const old=data.students.find(s=>s.matricule===incoming.matricule);
+            if(!old)data.students.push(incoming);
+            else if(!incoming.updatedAt||!old.updatedAt||incoming.updatedAt>=old.updatedAt)data.students=data.students.map(s=>s.matricule===incoming.matricule?incoming:s);
+          });
+          Object.entries(envelope.data.grades||{}).forEach(([mat,grades])=>{data.grades[mat]=grades});
+          data.received[cid]={count:envelope.data.students.length,grades:Object.keys(envelope.data.grades||{}).length,date:new Date().toISOString(),file:file.name};
+          imported++;
+        }catch(err){errors.push(file.name+': '+err.message)}
+      }
+      save();renderReceiveRows();renderStudents();renderDashboard();el('importStatus').style.display='block';el('importStatus').textContent=imported+' fichier(s) importé(s). '+(errors.length?errors.join(' | '):'Toutes les données ont été fusionnées.');
+      el('importFiles').value='';toast(imported?'Import terminé':'Aucun fichier importé');
+    }
+    function renderReceiveRows(){
+      el('receiveRows').innerHTML=Object.entries(data.received).map(([cid,r])=>`<tr><td>${escapeHtml(className(cid))}</td><td>${r.count||0}</td><td>${r.grades||0}</td><td>${r.date?new Date(r.date).toLocaleString('fr-FR'):''}</td></tr>`).join('')||'<tr><td colspan="4">Aucun fichier reçu</td></tr>';
+      const vals=Object.values(data.received);el('lastReceive').textContent=vals.length?new Date(vals.sort((a,b)=>new Date(b.date)-new Date(a.date))[0].date).toLocaleDateString('fr-FR'):'Aucun';
+    }
+    function renderDashboard(){
+      const rows=visibleStudents();
+      el('studentTotal').textContent=rows.length;
+      el('schoolAlert').textContent='CP1 B et CM2 B restent fermées. Les 10 autres classes sont ouvertes.';
+      el('classRows').innerHTML=classes.map(c=>{
+        const count=data.students.filter(s=>s.active&&s.classId===c[0]).length;
+        return `<tr><td>${escapeHtml(c[1])}</td><td><span class="badge">${openIds.has(c[0])?'Ouverte':'Fermée'}</span></td><td>${openIds.has(c[0])?'Compte enseignant':'À créer si nécessaire'}</td><td>${count}</td></tr>`;
+      }).join('');
+      renderReceiveRows();
+    }
+
+    loginInit();
+  })();
+  </script>
+</body>
+</html>
